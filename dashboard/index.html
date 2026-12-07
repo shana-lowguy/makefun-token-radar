@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <p class="eyebrow">TOKEN RADAR &middot; MAKE.FUN TOKEN-RADAR-01</p>
+      <h1>Which pre-token protocol is worth farming next?</h1>
+      <p class="lede">Two hundred protocols that record no token, ranked by what a token would
+      be worth if their record stayed as it is. Every row carries a farm plan with
+      costs and times. Protocols whose token already trades sit apart, at the
+      market&rsquo;s own value.</p>
+    </div>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+
+<main>
+  <section class="controls" aria-label="Filter and sort the board">
+    <label>Search <input id="q" type="search" placeholder="Name or slug&hellip;" autocomplete="off"></label>
+    <label>Category <select id="cat"><option value="">All categories</option></select></label>
+    <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+    <label>Scope <select id="scope">
+      <option value="all">Whole board</option>
+      <option value="watchlist">Watchlist only</option>
+      <option value="early">Early finds only</option>
+    </select></label>
+    <label>Sort by <select id="sort">
+      <option value="value">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="growth">7-day change</option>
+      <option value="age">Age (oldest first)</option>
+      <option value="name">Name A&ndash;Z</option>
+    </select></label>
+    <p class="count" id="count" role="status"></p>
+  </section>
+
+  <div class="layout">
+    <section class="board-wrap" aria-label="Ranked board">
+      <table id="board">
+        <thead><tr>
+          <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+          <th class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note" id="board-note"></p>
+    </section>
+
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="live-wrap" aria-label="Protocols whose token already trades">
+    <h2>Already trading &mdash; the market&rsquo;s own values, not the model&rsquo;s</h2>
+    <p>These protocols record a token, so they are not ranked. Their market caps are
+    shown for contrast: a launch candidate is interesting when its implied value
+    sits near or above the market cap of a comparable protocol that already trades.</p>
+    <table id="live">
+      <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th>
+      <th class="num">Market cap</th><th class="num">7d</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+
+  <section class="model" aria-label="How the value model works">
+    <h2>How the implied value is built</h2>
+    <p><code>implied = TVL &times; 0.30 &times; growth &times; maturity &times; breadth</code></p>
+    <ul>
+      <li><strong>Growth</strong> &mdash; the protocol&rsquo;s seven-day TVL change, clamped to
+        &minus;50&hellip;+150%, weighted 0.9: <code>1 + growth &times; 0.9</code>.</li>
+      <li><strong>Maturity</strong> &mdash; days since first listed, on a square-root curve
+        from 0.55 to 1.00 over four years; unknown listing dates count as 180 days.</li>
+      <li><strong>Breadth</strong> &mdash; 3% per chain the protocol runs on, up to four chains.</li>
+    </ul>
+    <p>Nothing in the model names a protocol: the same formula scores all 200 rows.
+    &ldquo;Records no token&rdquo; means the snapshot&rsquo;s DefiLlama record carries no market
+    cap, CoinGecko id or symbol &mdash; it is not proof the protocol has no token.
+    Implied value is this entry&rsquo;s own claim, never a prediction that a token
+    will be issued or what it will be worth.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Token Radar &middot; snapshot as of <span id="asof"></span> &middot; data: DefiLlama
+  public API, fetched once and sealed &middot; no network calls at runtime.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
